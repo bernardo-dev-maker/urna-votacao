@@ -1,0 +1,62 @@
+/* ============================================
+   1. Diretivas do Tailwind
+   ============================================ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   2. Base global do projeto
+   ============================================ */
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-arena-950 text-arena-100 font-sans;
+        overflow-x: hidden;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+}
+
+/* ============================================
+   3. Scrollbar personalizada
+   ============================================ */
+@layer utilities {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: theme('colors.arena.900');
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: theme('colors.arena.700');
+        border-radius: 4px;
+    }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.arena.500');
+        }
+}
+
+/* ============================================
+   4. Animação pulse (usada na tela de espera)
+   ============================================ */
+@keyframes pulseSoft {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.6;
+        transform: scale(1.3);
+    }
+}
