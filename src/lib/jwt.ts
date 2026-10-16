@@ -18,11 +18,19 @@ export function decodeToken(token: string): TokenPayload | null {
         const parts = token.split('.');
         if (parts.length !== 3) return null;
 
-        // A parte do meio é o payload (em Base64)
+        // A parte do meio é o payload (em Base64URL)
         const payload = parts[1];
 
-        // Base64 → texto legível
-        const decoded = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+        // Base64URL → Base64 (com padding correto)
+        const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+
+        // Decodifica os bytes crus
+        const raw = atob(padded);
+
+        // Converte Latin-1 → UTF-8 (aqui está a mágica que conserta os acentos)
+        const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+        const decoded = new TextDecoder('utf-8').decode(bytes);
 
         // Texto → objeto
         return JSON.parse(decoded) as TokenPayload;

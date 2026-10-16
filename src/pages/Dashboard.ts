@@ -110,7 +110,7 @@ async function atualizar(app: HTMLDivElement): Promise<void> {
 
         // Se tínhamos celebração ativa, agora apareceu evento novo → limpa
         if (celebracaoAtiva) {
-            console.log('[urna] Evento novo detectado, limpando celebração anterior');
+     
             celebracaoAtiva = null;
             limparCelebracaoStorage();
         }
@@ -128,9 +128,28 @@ async function atualizar(app: HTMLDivElement): Promise<void> {
 
         // 404 — sem evento ativo
         if (err?.status === 404) {
-            // Já temos celebração ativa? Só mantém, não faz nada
+            // Já temos celebração ativa? Re-renderiza (sobrevive a reload)
             if (celebracaoAtiva) {
-                console.log('[urna] Celebração ativa, mantendo tela');
+                console.log('[urna] Celebração ativa, re-renderizando');
+                try {
+                    const encerrados = await api.getEventosEncerrados();
+                    const evento = encerrados.find((e) => e.id === celebracaoAtiva!.eventId);
+
+                    if (evento) {
+                        const gladiadores = await api.getPlacar(evento.id);
+                        renderVencedor(app, evento, gladiadores);
+                    } else {
+                        // Evento sumiu da lista → limpa e volta pra "aguardando"
+                        celebracaoAtiva = null;
+                        limparCelebracaoStorage();
+                        limparUltimoEvento();
+                        renderAguardando(app);
+                    }
+                } catch {
+                    // Se falhar a busca, mantém "Aguardando" como fallback
+                    renderAguardando(app);
+                }
+                removerAvisoReconectando();
                 return;
             }
 
@@ -468,7 +487,9 @@ async function renderCelebracao(app: HTMLDivElement, eventoId: string): Promise<
         const evento = encerrados.find((e) => e.id === eventoId);
 
         if (!evento) {
-            console.log('[urna] Evento não encontrado em /finished. Limpando.');
+   
+            celebracaoAtiva = null;
+            limparCelebracaoStorage();
             limparUltimoEvento();
             renderAguardando(app);
             return;
@@ -482,11 +503,9 @@ async function renderCelebracao(app: HTMLDivElement, eventoId: string): Promise<
         guardarCelebracaoStorage(eventoId);
         limparUltimoEvento();
 
-        console.log('[urna] Celebração ativada. Persiste até', new Date(celebracaoAtiva.ts + DURACAO_CELEBRACAO_MS).toLocaleTimeString());
-
         renderVencedor(app, evento, gladiadores);
     } catch (err) {
-        console.error('[urna] Erro ao renderizar celebração:', err);
+ 
         renderAguardando(app);
     }
 }

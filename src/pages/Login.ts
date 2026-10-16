@@ -83,10 +83,13 @@ export function LoginPage(): void {
 
                 navigate('/placar');
             } catch (err) {
-                const msg =
-                    err instanceof ApiError && err.status === 401
-                        ? 'Email ou password incorretos'
-                        : 'Erro ao entrar. Tente novamente.';
+                // Mostra a mensagem exata que o backend enviou
+                // (cobre 401 senha errada, 403 bloqueado, 429 rate limit, etc.)
+                const msg = err instanceof ApiError
+                    ? err.message
+                    : 'Erro ao entrar. Tente novamente.';
+
+
                 passwordInput.setError(msg);
             }
         },
