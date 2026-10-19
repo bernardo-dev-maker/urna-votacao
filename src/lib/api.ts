@@ -16,7 +16,7 @@ import type {
 } from './type';
 import { session } from './session';
 
-const API_URL = 'https://localhost:44381';
+const API_URL = 'https://votacao-api-production.up.railway.app';
 
 // ------------------------------------------------------------
 // TIPO DE ERRO DA API
