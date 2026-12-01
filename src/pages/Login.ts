@@ -25,7 +25,7 @@ export function LoginPage(): void {
     header.className = 'text-center mb-10';
     header.innerHTML = `
     <div class="text-7xl mb-6">🎤</div>
-    <h1 class="text-4xl font-black text-trofeu-500 mb-2">Urna · RRPL</h1>
+    <h1 class="text-4xl font-black text-trofeu-500 mb-2">Urna · Liga de Rompimento</h1>
     <p class="text-arena-500 text-base">Entre com a sua conta de administrador</p>
   `;
 
